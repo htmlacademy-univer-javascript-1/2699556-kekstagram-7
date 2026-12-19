@@ -1,19 +1,19 @@
+// js/big-picture.js
+
 const bigPictureElement = document.querySelector('.big-picture');
 const bigPictureImg = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
-const commentsCountElement = bigPictureElement.querySelector('.comments-count');
 const socialCaptionElement = bigPictureElement.querySelector('.social__caption');
 const socialCommentsElement = bigPictureElement.querySelector('.social__comments');
-const socialCommentCountElement = bigPictureElement.querySelector('.social__comment-count');
 const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
 const cancelButton = bigPictureElement.querySelector('.big-picture__cancel');
 
+const totalCommentsElement = bigPictureElement.querySelector('.social__comment-total-count');
+const shownCommentsElement = bigPictureElement.querySelector('.social__comment-shown-count');
+
 const COMMENTS_PER_PORTION = 5;
-
-let currentComments = [];      // массив комментариев текущей фотографии
-let shownCommentsCount = 0;    // сколько уже показано
-
-// --- Создание одного комментария ---
+let currentComments = [];
+let shownCommentsCount = 0;
 
 const createCommentElement = ({ avatar, name, message }) => {
   const li = document.createElement('li');
@@ -34,8 +34,6 @@ const createCommentElement = ({ avatar, name, message }) => {
   return li;
 };
 
-// --- Отрисовка следующей порции комментариев ---
-
 const renderNextCommentsPortion = () => {
   const fragment = document.createDocumentFragment();
   const nextPortion = currentComments.slice(
@@ -50,17 +48,19 @@ const renderNextCommentsPortion = () => {
   socialCommentsElement.append(fragment);
   shownCommentsCount += nextPortion.length;
 
-  // Обновляем счётчик «N из M комментариев»
-  socialCommentCountElement.innerHTML =
-    `${shownCommentsCount} из <span class="comments-count">${currentComments.length}</span> комментариев`;
+  // Обновляем счетчик показанных комментариев (если элемент есть в HTML)
+  if (shownCommentsElement) {
+    shownCommentsElement.textContent = shownCommentsCount;
+  } else {
+    // Фолбэк, если разметка старая
+    bigPictureElement.querySelector('.social__comment-count').firstChild.textContent = `${shownCommentsCount} из `;
+  }
 
-  // Если показали все — прячем кнопку
+  // Скрываем кнопку, если показали все
   if (shownCommentsCount >= currentComments.length) {
     commentsLoaderElement.classList.add('hidden');
   }
 };
-
-// --- Обработчик кнопки «Загрузить ещё» ---
 
 const onCommentsLoaderClick = () => {
   renderNextCommentsPortion();
@@ -68,35 +68,32 @@ const onCommentsLoaderClick = () => {
 
 commentsLoaderElement.addEventListener('click', onCommentsLoaderClick);
 
-// --- Заполнение окна ---
-
 const fillBigPicture = ({ url, description, likes, comments }) => {
   bigPictureImg.src = url;
   bigPictureImg.alt = description;
-
   likesCountElement.textContent = likes;
-  commentsCountElement.textContent = comments.length;
   socialCaptionElement.textContent = description;
 
-  // Сбрасываем состояние перед показом новой фотографии
   currentComments = comments;
   shownCommentsCount = 0;
   socialCommentsElement.innerHTML = '';
 
-  // Показываем блоки счётчика и загрузчика
-  socialCommentCountElement.classList.remove('hidden');
+  // Записываем общее количество комментариев
+  if (totalCommentsElement) {
+    totalCommentsElement.textContent = comments.length;
+  } else {
+    // Фолбэк для старой разметки
+    bigPictureElement.querySelector('.comments-count').textContent = comments.length;
+  }
+
   commentsLoaderElement.classList.remove('hidden');
 
-  // Если комментариев меньше порции — сразу прячем кнопку
   if (comments.length <= COMMENTS_PER_PORTION) {
     commentsLoaderElement.classList.add('hidden');
   }
 
-  // Рисуем первую порцию
   renderNextCommentsPortion();
 };
-
-// --- Открытие/закрытие окна ---
 
 const onDocumentKeydown = (evt) => {
   if (evt.key === 'Escape') {
