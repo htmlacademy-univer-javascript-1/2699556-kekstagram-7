@@ -1,6 +1,6 @@
 // js/api.js
 
-const BASE_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
+const BASE_URL = 'https://32.javascript.htmlacademy.pro/kekstagram/';
 
 // Получение данных с сервера
 const getData = () =>
@@ -19,8 +19,9 @@ const sendData = (body) =>
     body: body,
   }).then((response) => {
     if (!response.ok) {
-      throw new Error(`Ошибка отправки данных: ${response.status}`);
+      throw new Error(`Ошибка отправки: ${response.status}`);
     }
+    // Безопасно пытаемся вернуть JSON, если он есть
+    return response.json().catch(() => ({}));
   });
-
 export { getData, sendData };

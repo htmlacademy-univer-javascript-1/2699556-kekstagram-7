@@ -77,9 +77,9 @@ const updateEffectLevel = (value) => {
   }
 };
 
-// Обработчик изменения слайдера
 effectLevelSlider.noUiSlider.on('update', (values, handle) => {
-  updateEffectLevel(values[handle]);
+  // Приводим строку к числу, чтобы 0.50 стало 0.5
+  updateEffectLevel(parseFloat(values[handle]));
 });
 
 // Обработчик переключения эффектов

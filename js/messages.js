@@ -3,38 +3,48 @@
 const successTemplate = document.querySelector('#success').content.querySelector('.success');
 const errorTemplate = document.querySelector('#error').content.querySelector('.error');
 
-const onEscKeydown = (evt) => {
+let activeMessage = null;
+
+function hideMessage() {
+  if (activeMessage) {
+    activeMessage.remove();
+    activeMessage = null;
+  }
+  document.removeEventListener('keydown', onDocumentKeydown);
+  document.removeEventListener('click', onDocumentClick);
+}
+
+function onDocumentKeydown(evt) {
   if (evt.key === 'Escape') {
     evt.preventDefault();
     hideMessage();
   }
-};
+}
 
-const onDocumentClick = (evt) => {
-  // Закрываем, если клик был вне блока сообщения
-  if (!evt.target.closest('.success__inner') && !evt.target.closest('.error__inner')) {
+function onDocumentClick(evt) {
+  // Закрываем только если клик был ВНЕ окна сообщения
+  if (activeMessage && !evt.target.closest('.success__inner') && !evt.target.closest('.error__inner')) {
     hideMessage();
   }
-};
-
-const onCloseButtonClick = () => hideMessage();
-
-function hideMessage() {
-  const messageElement = document.querySelector('.success') || document.querySelector('.error');
-  if (messageElement) {
-    messageElement.remove();
-  }
-  document.removeEventListener('keydown', onEscKeydown);
-  document.removeEventListener('click', onDocumentClick);
 }
 
 const showMessage = (template) => {
-  const element = template.cloneNode(true);
-  document.body.append(element);
-  const closeBtn = element.querySelector('button');
-  closeBtn.addEventListener('click', onCloseButtonClick);
-  document.addEventListener('keydown', onEscKeydown);
-  document.addEventListener('click', onDocumentClick);
+  if (activeMessage) {
+    activeMessage.remove();
+  }
+
+  activeMessage = template.cloneNode(true);
+  document.body.append(activeMessage);
+
+  const closeBtn = activeMessage.querySelector('button');
+  closeBtn.addEventListener('click', hideMessage);
+
+  document.addEventListener('keydown', onDocumentKeydown);
+
+  // Задержка, чтобы клик по кнопке "Опубликовать" не закрыл сообщение сразу
+  setTimeout(() => {
+    document.addEventListener('click', onDocumentClick);
+  }, 0);
 };
 
 export const showSuccessMessage = () => showMessage(successTemplate);
