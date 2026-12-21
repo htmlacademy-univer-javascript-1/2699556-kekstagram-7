@@ -1,6 +1,6 @@
 // js/api.js
 
-const BASE_URL = 'https://32.javascript.htmlacademy.pro/kekstagram/';
+const BASE_URL = 'https://32.javascript.htmlacademy.pro/kekstagram';
 
 // Получение данных с сервера
 const getData = () =>
@@ -14,7 +14,7 @@ const getData = () =>
 
 // Отправка данных на сервер
 const sendData = (body) =>
-  fetch(BASE_URL, {
+  fetch(`${BASE_URL}/`, {
     method: 'POST',
     body: body,
   }).then((response) => {
