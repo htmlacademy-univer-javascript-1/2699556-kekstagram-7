@@ -1,69 +1,63 @@
-// js/filters.js
 import { renderPictures } from './render-pictures.js';
 import { debounce, shuffleArray } from './util.js';
 
-const filtersContainer = document.querySelector('.img-filters');
-const filtersForm = document.querySelector('.img-filters__form');
-const filterButtons = filtersForm.querySelectorAll('.img-filters__button');
-
 const RANDOM_PHOTOS_COUNT = 10;
 const ACTIVE_CLASS = 'img-filters__button--active';
+const FILTER_DEBOUNCE_DELAY = 500;
 
-let currentPhotos = []; // Будем хранить исходный массив с сервера
+const filtersContainer = document.querySelector('.img-filters');
+const filtersFormElement = document.querySelector('.img-filters__form');
+const filterButtonElements = filtersFormElement.querySelectorAll('.img-filters__button');
 
-// Функция отрисовки в зависимости от выбранного фильтра
+let currentPhotos = [];
+let discussedPhotos = [];
+
 const applyFilter = (filterId) => {
   let filteredPhotos = [];
 
   switch (filterId) {
     case 'filter-random':
-      // Перемешиваем копию массива и берем 10 штук
       filteredPhotos = shuffleArray([...currentPhotos]).slice(0, RANDOM_PHOTOS_COUNT);
       break;
     case 'filter-discussed':
-      // Сортируем по убыванию количества комментариев
-      filteredPhotos = [...currentPhotos].sort((a, b) => b.comments.length - a.comments.length);
+      filteredPhotos = discussedPhotos;
       break;
     case 'filter-default':
     default:
-      // Изначальный порядок
-      filteredPhotos = [...currentPhotos];
+      filteredPhotos = currentPhotos;
       break;
   }
 
   renderPictures(filteredPhotos);
 };
 
-// Обертываем функцию фильтрации в debounce (задержка 500мс)
-const debouncedApplyFilter = debounce(applyFilter, 500);
+const debouncedApplyFilter = debounce(applyFilter, FILTER_DEBOUNCE_DELAY);
 
-// Обработчик клика по кнопкам фильтра
 const onFilterClick = (evt) => {
-  const targetButton = evt.target.closest('.img-filters__button');
-  if (!targetButton) {
+  const targetButtonElement = evt.target.closest('.img-filters__button');
+
+  if (!targetButtonElement) {
     return;
   }
 
-  // Если кнопка уже активна, ничего не делаем
-  if (targetButton.classList.contains(ACTIVE_CLASS)) {
+  if (targetButtonElement.classList.contains(ACTIVE_CLASS)) {
     return;
   }
 
-  // Переключаем активный класс
-  filterButtons.forEach((btn) => btn.classList.remove(ACTIVE_CLASS));
-  targetButton.classList.add(ACTIVE_CLASS);
+  filterButtonElements.forEach((filterButtonElement) => filterButtonElement.classList.remove(ACTIVE_CLASS));
+  targetButtonElement.classList.add(ACTIVE_CLASS);
 
-  // Вызываем отрисовку с задержкой
-  debouncedApplyFilter(targetButton.id);
+  debouncedApplyFilter(targetButtonElement.id);
 };
 
-// Инициализация модуля фильтров
 const initFilters = (photos) => {
   currentPhotos = photos;
-  // Показываем блок фильтров
+  discussedPhotos = [...photos].sort(
+    (firstPhoto, secondPhoto) => secondPhoto.comments.length - firstPhoto.comments.length
+  );
+
   filtersContainer.classList.remove('img-filters--inactive');
-  // Вешаем обработчик
-  filtersForm.addEventListener('click', onFilterClick);
+  filtersFormElement.addEventListener('click', onFilterClick);
 };
 
 export { initFilters };

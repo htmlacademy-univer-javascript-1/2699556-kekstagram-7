@@ -1,5 +1,7 @@
 // js/messages.js
 
+import { isEscapeKey } from './util.js';
+
 const successTemplate = document.querySelector('#success').content.querySelector('.success');
 const errorTemplate = document.querySelector('#error').content.querySelector('.error');
 
@@ -15,14 +17,13 @@ function hideMessage() {
 }
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     hideMessage();
   }
 }
 
 function onDocumentClick(evt) {
-  // Закрываем только если клик был ВНЕ окна сообщения
   if (activeMessage && !evt.target.closest('.success__inner') && !evt.target.closest('.error__inner')) {
     hideMessage();
   }
@@ -34,14 +35,14 @@ const showMessage = (template) => {
   }
 
   activeMessage = template.cloneNode(true);
+  activeMessage.style.zIndex = '100';
   document.body.append(activeMessage);
 
-  const closeBtn = activeMessage.querySelector('button');
-  closeBtn.addEventListener('click', hideMessage);
+  const closeButton = activeMessage.querySelector('button');
+  closeButton.addEventListener('click', hideMessage);
 
   document.addEventListener('keydown', onDocumentKeydown);
 
-  // Задержка, чтобы клик по кнопке "Опубликовать" не закрыл сообщение сразу
   setTimeout(() => {
     document.addEventListener('click', onDocumentClick);
   }, 0);
